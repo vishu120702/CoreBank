@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api")
@@ -39,7 +40,7 @@ public class TransactionController {
     }
 
     @GetMapping("/reports/total-balance")
-    public double totalBalance() {
+    public BigDecimal totalBalance() {
         return reportService.getTotalBankBalance();
     }
 
@@ -49,7 +50,7 @@ public class TransactionController {
     }
 
     @GetMapping("/reports/high-value")
-    public List<Transaction> highValue(@RequestParam double threshold) {
+    public List<Transaction> highValue(@RequestParam BigDecimal threshold) {
         return reportService.getHighValueTransactions(threshold);
     }
 

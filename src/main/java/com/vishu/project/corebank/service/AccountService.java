@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
 public class AccountService {
@@ -33,7 +34,7 @@ public class AccountService {
     }
 
     public Account createAccount(String accountNumer, String customerId,
-                                 AccountType type, double initialBalance)
+                                 AccountType type, BigDecimal initialBalance)
             throws CustomerNotFoundException {
 
         Customer owner = customerRepository.findById(customerId)

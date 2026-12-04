@@ -80,6 +80,8 @@ com.vishu.project.corebank/
 ---
 
 ## Setup
+- Required environment variables: DB_PASSWORD
+- Optional (defaults in brackets): DB_URL, DB_USERNAME [postgres], SERVER_PORT [8085]
 
 ### Prerequisites
 - JDK 21

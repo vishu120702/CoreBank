@@ -1,11 +1,12 @@
 package com.vishu.project.corebank.dto;
 import com.vishu.project.corebank.model.AccountType;
+import java.math.BigDecimal;
 
 public class CreateAccountRequest {
     private String accountNumer;
     private String customerId;
     private AccountType type;
-    private double initialBalance;
+    private BigDecimal initialBalance;
 
     public String getAccountNumer() {
         return accountNumer;
@@ -31,11 +32,11 @@ public class CreateAccountRequest {
         this.type = type;
     }
 
-    public double getInitialBalance() {
+    public BigDecimal getInitialBalance() {
         return initialBalance;
     }
 
-    public void setInitialBalance(double initialBalance) {
+    public void setInitialBalance(BigDecimal initialBalance) {
         this.initialBalance = initialBalance;
     }
 }

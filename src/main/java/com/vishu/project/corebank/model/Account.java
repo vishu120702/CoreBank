@@ -1,31 +1,32 @@
 package com.vishu.project.corebank.model;
 
+import com.vishu.project.corebank.util.Money;
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "accounts")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "account_type")   // ← this is the extra column
+@DiscriminatorColumn(name = "account_type")
 public abstract class Account {
+
     @Id
     private String accountNumer;
-    private double balance;
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal balance;
+
     @ManyToOne
     @JoinColumn(name = "customer_id")
     private Customer owner;
 
-    // protected (not public): exists only for Hibernate to build this object via
-    // reflection when reading a row from the DB. Blocks accidental use like
-    // `new SavingsAccount()` from other packages, which would create a broken
-    // object with no accountNumer/balance/owner set. Always use the real
-    // constructor below for actual object creation.
-    protected Account(){}
-    // required by Hibernate — it builds objects via reflection,
-    // not by calling your constructor with args
+    // Hibernate-only constructor: do not use directly, use the one below
+    protected Account() {}
 
-    public Account(String accountNumer, double balance, Customer owner) {
+    public Account(String accountNumer, BigDecimal balance, Customer owner) {
         this.accountNumer = accountNumer;
-        this.balance = balance;
+        this.balance = Money.of(balance);
         this.owner = owner;
     }
 
@@ -37,12 +38,12 @@ public abstract class Account {
         this.accountNumer = accountNumer;
     }
 
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 
-    public void setBalance(double balance) {
-        this.balance = balance;
+    public void setBalance(BigDecimal balance) {
+        this.balance = Money.of(balance);
     }
 
     public Customer getOwner() {
@@ -53,17 +54,17 @@ public abstract class Account {
         this.owner = owner;
     }
 
-    public abstract double getInterestRate(double balance);
+    public abstract BigDecimal getInterestRate(BigDecimal balance);
 
-    public abstract double getMinimumBalance();
+    public abstract BigDecimal getMinimumBalance();
+
+    public BigDecimal calculateInterest() {
+        return balance.multiply(getInterestRate(balance))
+                .divide(BigDecimal.valueOf(100), Money.SCALE, Money.ROUNDING);
+    }
 
     @Override
     public String toString() {
         return "Account [accountNumer=" + accountNumer + ", balance=" + balance + ", owner=" + owner + "]";
-    }
-
-    // implement it here, once, non-abstract
-    public double calculateInterest() {
-        return this.getBalance() * this.getInterestRate(getBalance()) / 100;
     }
 }

@@ -1,48 +1,51 @@
 package com.vishu.project.corebank.service;
 
+import com.vishu.project.corebank.model.Account;
+import com.vishu.project.corebank.model.Transaction;
+import com.vishu.project.corebank.model.TransactionType;
+import com.vishu.project.corebank.repository.AccountRepository;
+import com.vishu.project.corebank.repository.TransactionRepository;
+import com.vishu.project.corebank.util.Money;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.vishu.project.corebank.model.Account;
-import com.vishu.project.corebank.model.Transaction;
-import com.vishu.project.corebank.model.TransactionType;
-import com.vishu.project.corebank.repository.AccountRepository;
-import com.vishu.project.corebank.repository.TransactionRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 @Service
 public class ReportService {
-    @Autowired
-    AccountRepository accountRepository;
 
     @Autowired
-    TransactionRepository transactionRepository;
+    private AccountRepository accountRepository;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
 
     public List<Transaction> getAllTransactions() {
         return transactionRepository.findAll();
     }
 
-    public double getTotalBankBalance(){
+    public BigDecimal getTotalBankBalance() {
         return accountRepository.findAll().stream()
-                .mapToDouble(Account::getBalance)
-                .sum();
+                .map(Account::getBalance)
+                .reduce(Money.ZERO, BigDecimal::add);
     }
 
-    public List<Transaction> getHighValueTransactions(double threshold) {
-        return transactionRepository.findByAmountGreaterThan(threshold);   // real SQL query now
+    public List<Transaction> getHighValueTransactions(BigDecimal threshold) {
+        return transactionRepository.findByAmountGreaterThan(threshold);
     }
 
     public Map<TransactionType, List<Transaction>> getTransactionsByType() {
         return transactionRepository.findAll().stream()
-                .collect(Collectors.groupingBy(Transaction::getType));   // same groupingBy you already know, now sourced from DB
+                .collect(Collectors.groupingBy(Transaction::getType));
     }
 
     public Optional<Account> getHighestBalanceAccount() {
         return accountRepository.findAll().stream()
-                .max(Comparator.comparingDouble(Account::getBalance));
+                .max(Comparator.comparing(Account::getBalance));
     }
 }

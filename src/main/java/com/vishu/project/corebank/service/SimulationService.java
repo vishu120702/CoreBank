@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.math.BigDecimal;
 
 @Service
 public class SimulationService {
@@ -14,7 +15,7 @@ public class SimulationService {
     @Autowired
     private BankService bankService;
 
-    public boolean simulateWithdrawals(String accountNumber, double amount, int numberOfThreads)
+    public boolean simulateWithdrawals(String accountNumber, BigDecimal amount, int numberOfThreads)
             throws InterruptedException {
 
         try (ExecutorService executor = Executors.newFixedThreadPool(numberOfThreads)) {

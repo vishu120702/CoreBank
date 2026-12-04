@@ -3,25 +3,25 @@ package com.vishu.project.corebank.model;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
+import java.math.BigDecimal;
+
 @Entity
 @DiscriminatorValue("SAVINGS")
 public class SavingsAccount extends Account {
 
-    protected SavingsAccount(){}
-    // required by Hibernate — it builds objects via reflection,
-    // not by calling your constructor with args
+    protected SavingsAccount() {}
 
-    public SavingsAccount(String accountNumer, double balance, Customer owner) {
+    public SavingsAccount(String accountNumer, BigDecimal balance, Customer owner) {
         super(accountNumer, balance, owner);
     }
 
     @Override
-    public double getInterestRate(double balance) {
-        return 4.0;
+    public BigDecimal getInterestRate(BigDecimal balance) {
+        return new BigDecimal("4.0");
     }
 
     @Override
-    public double getMinimumBalance() {
-        return 1000.0;
+    public BigDecimal getMinimumBalance() {
+        return new BigDecimal("1000.00");
     }
 }

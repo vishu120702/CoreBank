@@ -1,8 +1,9 @@
 package com.vishu.project.corebank.dto;
+import java.math.BigDecimal;
 
 public class SimulateWithdrawalsRequest {
     private String accountNumber;
-    private double amount;
+    private BigDecimal amount;
     private int numberOfThreads;
 
     public String getAccountNumber() {
@@ -13,11 +14,11 @@ public class SimulateWithdrawalsRequest {
         this.accountNumber = accountNumber;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 

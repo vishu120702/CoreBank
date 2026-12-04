@@ -1,9 +1,10 @@
 package com.vishu.project.corebank.dto;
+import java.math.BigDecimal;
 
 public class TransferRequest {
     private String fromAccount;
     private String toAccount;
-    private double amount;
+    private BigDecimal amount;
 
     public String getFromAccount() {
         return fromAccount;
@@ -21,11 +22,11 @@ public class TransferRequest {
         this.toAccount = toAccount;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 }
