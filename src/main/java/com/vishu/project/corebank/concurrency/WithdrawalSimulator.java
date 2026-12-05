@@ -4,12 +4,15 @@ import com.vishu.project.corebank.exception.AccountNotFoundException;
 import com.vishu.project.corebank.exception.InsufficientFundsException;
 import com.vishu.project.corebank.exception.MinimumBalanceViolationException;
 import com.vishu.project.corebank.service.BankService;
-import java.math.BigDecimal;
 
-public class WithdrawalSimulator implements Runnable {
-    BankService bankService;
-    String accountNumber;
-    BigDecimal amountToWithdraw;
+import java.math.BigDecimal;
+import java.util.concurrent.Callable;
+
+public class WithdrawalSimulator implements Callable<String> {
+
+    private final BankService bankService;
+    private final String accountNumber;
+    private final BigDecimal amountToWithdraw;
 
     public WithdrawalSimulator(BankService bankService, String accountNumber, BigDecimal amountToWithdraw) {
         this.bankService = bankService;
@@ -18,15 +21,18 @@ public class WithdrawalSimulator implements Runnable {
     }
 
     @Override
-    public void run() {
+    public String call() {
         try {
             bankService.withdraw(accountNumber, amountToWithdraw);
-            System.out.println(Thread.currentThread().getName() + " withdrew " + amountToWithdraw + " successfully.");
-        } catch (AccountNotFoundException | InsufficientFundsException e) {
-            System.out.println(Thread.currentThread().getName() + " failed: " + e.getMessage());
+            return "SUCCESS";
+        } catch (AccountNotFoundException e) {
+            return "ACCOUNT_NOT_FOUND";
+        } catch (InsufficientFundsException e) {
+            return "INSUFFICIENT_FUNDS";
         } catch (MinimumBalanceViolationException e) {
-            System.out.println(Thread.currentThread().getName() + " failed (min balance): " + e.getMessage());
+            return "MIN_BALANCE_VIOLATION";
+        } catch (Exception e) {
+            return "ERROR_" + e.getClass().getSimpleName();
         }
     }
-
 }

@@ -12,11 +12,15 @@ import com.vishu.project.corebank.util.Money;
 import com.vishu.project.corebank.util.TransactionLogger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
+@Transactional(rollbackFor = Exception.class)
 public class BankService {
 
     @Autowired
@@ -26,44 +30,74 @@ public class BankService {
     private TransactionRepository transactionRepository;
 
     public void deposit(String accountNumber, BigDecimal amount) throws AccountNotFoundException {
-        BigDecimal value = Money.of(amount);
-        Account account = accountRepository.findById(accountNumber)
-                .orElseThrow(() -> new AccountNotFoundException(accountNumber));
-        account.setBalance(account.getBalance().add(value));
-        accountRepository.save(account);
-
-        Transaction txn = new Transaction(UUID.randomUUID().toString(), accountNumber, TransactionType.DEPOSIT, value);
-        transactionRepository.save(txn);
-        TransactionLogger.logTransaction(txn);
+        Account account = lockAccount(accountNumber);
+        credit(account, Money.of(amount));
     }
 
-    public synchronized void withdraw(String accountNumber, BigDecimal amount)
+    public void withdraw(String accountNumber, BigDecimal amount)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
-        BigDecimal value = Money.of(amount);
-        Account account = accountRepository.findById(accountNumber)
-                .orElseThrow(() -> new AccountNotFoundException(accountNumber));
-
-        if (account.getBalance().compareTo(value) < 0)
-            throw new InsufficientFundsException(accountNumber, account.getBalance(), value);
-        else if (account.getBalance().subtract(value).compareTo(account.getMinimumBalance()) < 0)
-            throw new MinimumBalanceViolationException(accountNumber, account.getMinimumBalance());
-        else {
-            account.setBalance(account.getBalance().subtract(value));
-            accountRepository.save(account);
-            Transaction txn = new Transaction(UUID.randomUUID().toString(), accountNumber, TransactionType.WITHDRAW, value);
-            transactionRepository.save(txn);
-            TransactionLogger.logTransaction(txn);
-        }
+        Account account = lockAccount(accountNumber);
+        debit(account, Money.of(amount));
     }
 
     public void transfer(String fromAccount, String toAccount, BigDecimal amount)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
-        withdraw(fromAccount, amount);
-        try {
-            deposit(toAccount, amount);
-        } catch (AccountNotFoundException e) {
-            deposit(fromAccount, amount);
-            throw e;
+
+        if (fromAccount.equals(toAccount)) {
+            throw new IllegalArgumentException("Cannot transfer to the same account");
         }
+        BigDecimal value = Money.of(amount);
+
+        // Always lock in the same order (alphabetical), so A->B and B->A can never wait on each other forever
+        String firstId = fromAccount.compareTo(toAccount) < 0 ? fromAccount : toAccount;
+        String secondId = firstId.equals(fromAccount) ? toAccount : fromAccount;
+        Account first = lockAccount(firstId);
+        Account second = lockAccount(secondId);
+
+        Account source = first.getAccountNumer().equals(fromAccount) ? first : second;
+        Account target = (source == first) ? second : first;
+
+        // If anything below throws, the whole transaction rolls back: no partial transfer, no refund code needed
+        debit(source, value);
+        credit(target, value);
+    }
+
+    // ---- helpers: no @Transactional of their own, they always run inside the caller's transaction ----
+
+    private Account lockAccount(String accountNumber) throws AccountNotFoundException {
+        return accountRepository.findByIdForUpdate(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException(accountNumber));
+    }
+
+    private void credit(Account account, BigDecimal amount) {
+        account.setBalance(account.getBalance().add(amount));
+        accountRepository.save(account);
+        recordTransaction(account.getAccountNumer(), TransactionType.DEPOSIT, amount);
+    }
+
+    private void debit(Account account, BigDecimal amount)
+            throws InsufficientFundsException, MinimumBalanceViolationException {
+        if (account.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientFundsException(account.getAccountNumer(), account.getBalance(), amount);
+        }
+        if (account.getBalance().subtract(amount).compareTo(account.getMinimumBalance()) < 0) {
+            throw new MinimumBalanceViolationException(account.getAccountNumer(), account.getMinimumBalance());
+        }
+        account.setBalance(account.getBalance().subtract(amount));
+        accountRepository.save(account);
+        recordTransaction(account.getAccountNumer(), TransactionType.WITHDRAW, amount);
+    }
+
+    private void recordTransaction(String accountNumber, TransactionType type, BigDecimal amount) {
+        Transaction txn = new Transaction(UUID.randomUUID().toString(), accountNumber, type, amount);
+        transactionRepository.save(txn);
+
+        // Write the log file only after the DB commit succeeded (a rollback never reaches the file)
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                TransactionLogger.logTransaction(txn);
+            }
+        });
     }
 }

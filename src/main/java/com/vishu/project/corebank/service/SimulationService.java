@@ -1,13 +1,18 @@
 package com.vishu.project.corebank.service;
 
 import com.vishu.project.corebank.concurrency.WithdrawalSimulator;
+import com.vishu.project.corebank.dto.SimulationResult;
+import com.vishu.project.corebank.exception.AccountNotFoundException;
+import com.vishu.project.corebank.util.Money;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.*;
+import java.util.stream.Collectors;
 
 @Service
 public class SimulationService {
@@ -15,15 +20,39 @@ public class SimulationService {
     @Autowired
     private BankService bankService;
 
-    public boolean simulateWithdrawals(String accountNumber, BigDecimal amount, int numberOfThreads)
-            throws InterruptedException {
+    @Autowired
+    private AccountService accountService;
 
-        try (ExecutorService executor = Executors.newFixedThreadPool(numberOfThreads)) {
-            for (int i = 0; i < numberOfThreads; i++) {
-                executor.execute(new WithdrawalSimulator(bankService, accountNumber, amount));
-            }
-            executor.shutdown();
-            return executor.awaitTermination(10, TimeUnit.SECONDS);
+    public SimulationResult simulateWithdrawals(String accountNumber, BigDecimal amount, int numberOfThreads)
+            throws InterruptedException, AccountNotFoundException {
+
+        BigDecimal value = Money.of(amount);
+        BigDecimal startingBalance = accountService.getAccount(accountNumber).getBalance();
+
+        List<Callable<String>> tasks = new ArrayList<>();
+        for (int i = 0; i < numberOfThreads; i++) {
+            tasks.add(new WithdrawalSimulator(bankService, accountNumber, value));
         }
+
+        List<String> outcomes = new ArrayList<>();
+        try (ExecutorService executor = Executors.newFixedThreadPool(numberOfThreads)) {
+            for (Future<String> future : executor.invokeAll(tasks, 30, TimeUnit.SECONDS)) {
+                try {
+                    outcomes.add(future.get());
+                } catch (ExecutionException | CancellationException e) {
+                    outcomes.add("ERROR");
+                }
+            }
+        }
+
+        long succeeded = outcomes.stream().filter("SUCCESS"::equals).count();
+        BigDecimal finalBalance = accountService.getAccount(accountNumber).getBalance();
+        BigDecimal expected = startingBalance.subtract(value.multiply(BigDecimal.valueOf(succeeded)));
+
+        Map<String, Long> summary = outcomes.stream()
+                .collect(Collectors.groupingBy(o -> o, Collectors.counting()));
+
+        return new SimulationResult(numberOfThreads, summary, startingBalance, finalBalance,
+                expected, finalBalance.compareTo(expected) == 0);
     }
 }
