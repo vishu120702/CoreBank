@@ -61,6 +61,8 @@ public abstract class Account {
 
     public abstract BigDecimal getMinimumBalance();
 
+    public abstract AccountType getAccountType();
+
     public BigDecimal calculateInterest() {
         return balance.multiply(getInterestRate(balance))
                 .divide(BigDecimal.valueOf(100), Money.SCALE, Money.ROUNDING);

@@ -24,4 +24,9 @@ public class CurrentAccount extends Account {
     public BigDecimal getMinimumBalance() {
         return new BigDecimal("5000.00");
     }
+
+    @Override
+    public AccountType getAccountType() {
+        return AccountType.CURRENT;
+    }
 }

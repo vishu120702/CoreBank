@@ -1,11 +1,27 @@
 package com.vishu.project.corebank.dto;
+
 import com.vishu.project.corebank.model.AccountType;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.math.BigDecimal;
 
 public class CreateAccountRequest {
+
+    @NotBlank(message = "accountNumber is required")
     private String accountNumber;
+
+    @NotBlank(message = "customerId is required")
     private String customerId;
+
+    @NotNull(message = "type is required")
     private AccountType type;
+
+    @NotNull(message = "initialBalance is required")
+    @DecimalMin(value = "0.00", message = "initialBalance cannot be negative")
+    @Digits(integer = 17, fraction = 2, message = "at most 2 decimal places")
     private BigDecimal initialBalance;
 
     public String getAccountNumber() {

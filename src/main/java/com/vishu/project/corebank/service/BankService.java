@@ -32,12 +32,14 @@ public class BankService {
     }
 
     public void deposit(String accountNumber, BigDecimal amount) throws AccountNotFoundException {
+        requirePositive(amount);
         Account account = lockAccount(accountNumber);
         credit(account, Money.of(amount));
     }
 
     public void withdraw(String accountNumber, BigDecimal amount)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
+        requirePositive(amount);
         Account account = lockAccount(accountNumber);
         debit(account, Money.of(amount));
     }
@@ -45,6 +47,7 @@ public class BankService {
     public void transfer(String fromAccount, String toAccount, BigDecimal amount)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
 
+        requirePositive(amount);
         if (fromAccount.equals(toAccount)) {
             throw new IllegalArgumentException("Cannot transfer to the same account");
         }
@@ -65,6 +68,12 @@ public class BankService {
     }
 
     // ---- helpers: no @Transactional of their own, they always run inside the caller's transaction ----
+
+    private static void requirePositive(BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            throw new IllegalArgumentException("amount must be greater than 0");
+        }
+    }
 
     private Account lockAccount(String accountNumber) throws AccountNotFoundException {
         return accountRepository.findByIdForUpdate(accountNumber)

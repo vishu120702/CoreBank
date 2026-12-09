@@ -1,21 +1,22 @@
 package com.vishu.project.corebank.controller;
 
+import com.vishu.project.corebank.dto.AccountResponse;
+import com.vishu.project.corebank.dto.TransactionResponse;
 import com.vishu.project.corebank.dto.TransferRequest;
 import com.vishu.project.corebank.exception.AccountNotFoundException;
 import com.vishu.project.corebank.exception.InsufficientFundsException;
 import com.vishu.project.corebank.exception.MinimumBalanceViolationException;
-import com.vishu.project.corebank.model.Account;
-import com.vishu.project.corebank.model.Transaction;
 import com.vishu.project.corebank.model.TransactionType;
 import com.vishu.project.corebank.service.BankService;
 import com.vishu.project.corebank.service.ReportService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.math.BigDecimal;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
@@ -24,21 +25,23 @@ public class TransactionController {
     private final BankService bankService;
     private final ReportService reportService;
 
-    TransactionController(BankService bankService, ReportService reportService){
-        this.bankService=bankService;
-        this.reportService=reportService;
+    public TransactionController(BankService bankService, ReportService reportService) {
+        this.bankService = bankService;
+        this.reportService = reportService;
     }
 
     @PostMapping("/transfer")
-    public ResponseEntity<String> transfer(@RequestBody TransferRequest request)
+    public ResponseEntity<String> transfer(@Valid @RequestBody TransferRequest request)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
         bankService.transfer(request.getFromAccount(), request.getToAccount(), request.getAmount());
         return ResponseEntity.ok("Transfer successful");
     }
 
     @GetMapping("/transactions")
-    public List<Transaction> getAll() {
-        return reportService.getAllTransactions();
+    public List<TransactionResponse> getAll() {
+        return reportService.getAllTransactions().stream()
+                .map(TransactionResponse::from)
+                .toList();
     }
 
     @GetMapping("/reports/total-balance")
@@ -47,17 +50,25 @@ public class TransactionController {
     }
 
     @GetMapping("/reports/highest-balance")
-    public Optional<Account> highestBalance() {
-        return reportService.getHighestBalanceAccount();
+    public ResponseEntity<AccountResponse> highestBalance() {
+        return reportService.getHighestBalanceAccount()
+                .map(AccountResponse::from)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/reports/high-value")
-    public List<Transaction> highValue(@RequestParam BigDecimal threshold) {
-        return reportService.getHighValueTransactions(threshold);
+    public List<TransactionResponse> highValue(@RequestParam BigDecimal threshold) {
+        return reportService.getHighValueTransactions(threshold).stream()
+                .map(TransactionResponse::from)
+                .toList();
     }
 
     @GetMapping("/reports/by-type")
-    public Map<TransactionType, List<Transaction>> byType() {
-        return reportService.getTransactionsByType();
+    public Map<TransactionType, List<TransactionResponse>> byType() {
+        return reportService.getTransactionsByType().entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream().map(TransactionResponse::from).toList()));
     }
 }
