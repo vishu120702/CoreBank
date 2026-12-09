@@ -11,8 +11,8 @@ public class SavingsAccount extends Account {
 
     protected SavingsAccount() {}
 
-    public SavingsAccount(String accountNumer, BigDecimal balance, Customer owner) {
-        super(accountNumer, balance, owner);
+    public SavingsAccount(String accountNumber, BigDecimal balance, Customer owner) {
+        super(accountNumber, balance, owner);
     }
 
     @Override

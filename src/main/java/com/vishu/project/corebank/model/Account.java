@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 public abstract class Account {
 
     @Id
-    private String accountNumer;
+    private String accountNumber;
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
@@ -27,18 +27,18 @@ public abstract class Account {
     // Hibernate-only constructor: do not use directly, use the one below
     protected Account() {}
 
-    public Account(String accountNumer, BigDecimal balance, Customer owner) {
-        this.accountNumer = accountNumer;
+    public Account(String accountNumber, BigDecimal balance, Customer owner) {
+        this.accountNumber = accountNumber;
         this.balance = Money.of(balance);
         this.owner = owner;
     }
 
-    public String getAccountNumer() {
-        return accountNumer;
+    public String getAccountNumber() {
+        return accountNumber;
     }
 
-    public void setAccountNumer(String accountNumer) {
-        this.accountNumer = accountNumer;
+    public void setAccountNumber(String accountNumber) {
+        this.accountNumber = accountNumber;
     }
 
     public BigDecimal getBalance() {
@@ -68,6 +68,6 @@ public abstract class Account {
 
     @Override
     public String toString() {
-        return "Account [accountNumer=" + accountNumer + ", balance=" + balance + ", owner=" + owner + "]";
+        return "Account [accountNumber=" + accountNumber + ", balance=" + balance + ", owner=" + owner + "]";
     }
 }

@@ -11,8 +11,8 @@ public class CurrentAccount extends Account {
 
     protected CurrentAccount() {}
 
-    public CurrentAccount(String accountNumer, BigDecimal balance, Customer owner) {
-        super(accountNumer, balance, owner);
+    public CurrentAccount(String accountNumber, BigDecimal balance, Customer owner) {
+        super(accountNumber, balance, owner);
     }
 
     @Override

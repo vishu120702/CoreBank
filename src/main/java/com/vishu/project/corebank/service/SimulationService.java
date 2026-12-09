@@ -4,7 +4,6 @@ import com.vishu.project.corebank.concurrency.WithdrawalSimulator;
 import com.vishu.project.corebank.dto.SimulationResult;
 import com.vishu.project.corebank.exception.AccountNotFoundException;
 import com.vishu.project.corebank.util.Money;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -17,11 +16,13 @@ import java.util.stream.Collectors;
 @Service
 public class SimulationService {
 
-    @Autowired
-    private BankService bankService;
+    private final BankService bankService;
+    private final AccountService accountService;
 
-    @Autowired
-    private AccountService accountService;
+    SimulationService(BankService bankService, AccountService accountService){
+        this.bankService=bankService;
+        this.accountService=accountService;
+    }
 
     public SimulationResult simulateWithdrawals(String accountNumber, BigDecimal amount, int numberOfThreads)
             throws InterruptedException, AccountNotFoundException {

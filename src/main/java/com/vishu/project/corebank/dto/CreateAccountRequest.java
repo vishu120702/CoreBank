@@ -3,17 +3,17 @@ import com.vishu.project.corebank.model.AccountType;
 import java.math.BigDecimal;
 
 public class CreateAccountRequest {
-    private String accountNumer;
+    private String accountNumber;
     private String customerId;
     private AccountType type;
     private BigDecimal initialBalance;
 
-    public String getAccountNumer() {
-        return accountNumer;
+    public String getAccountNumber() {
+        return accountNumber;
     }
 
-    public void setAccountNumer(String accountNumer) {
-        this.accountNumer = accountNumer;
+    public void setAccountNumber(String accountNumber) {
+        this.accountNumber = accountNumber;
     }
 
     public String getCustomerId() {

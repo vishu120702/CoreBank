@@ -4,7 +4,6 @@ import com.vishu.project.corebank.dto.SimulateWithdrawalsRequest;
 import com.vishu.project.corebank.dto.SimulationResult;
 import com.vishu.project.corebank.exception.AccountNotFoundException;
 import com.vishu.project.corebank.service.SimulationService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,9 +11,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/simulate")
 public class ConcurrencyController {
 
-    @Autowired
-    private SimulationService simulationService;
+    private final SimulationService simulationService;
 
+    ConcurrencyController(SimulationService simulationService){
+        this.simulationService=simulationService;
+    }
     @PostMapping("/withdrawals")
     public ResponseEntity<SimulationResult> simulateWithdrawals(@RequestBody SimulateWithdrawalsRequest request)
             throws InterruptedException, AccountNotFoundException {

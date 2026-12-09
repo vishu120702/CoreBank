@@ -127,9 +127,9 @@ The app starts on `http://localhost:8085`.
 |---|---|---|
 | POST | `/api/accounts` | Create an account (SAVINGS or CURRENT) |
 | GET | `/api/accounts` | List all accounts |
-| GET | `/api/accounts/{accountNumer}` | Get a single account |
-| POST | `/api/accounts/{accountNumer}/deposit` | Deposit an amount |
-| POST | `/api/accounts/{accountNumer}/withdraw` | Withdraw an amount |
+| GET | `/api/accounts/{accountNumber}` | Get a single account |
+| POST | `/api/accounts/{accountNumber}/deposit` | Deposit an amount |
+| POST | `/api/accounts/{accountNumber}/withdraw` | Withdraw an amount |
 
 ### Transactions & Reports
 | Method | Endpoint | Description |
@@ -164,7 +164,7 @@ POST /api/customers
 ```json
 POST /api/accounts
 {
-  "accountNumer": "SAV101",
+  "accountNumber": "SAV101",
   "customerId": "CUST101",
   "type": "SAVINGS",
   "initialBalance": 15000

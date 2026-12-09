@@ -13,6 +13,6 @@ public interface AccountRepository extends JpaRepository<Account, String> {
 
     // Locks the account row until the surrounding transaction commits or rolls back
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select a from Account a where a.accountNumer = :id")
+    @Query("select a from Account a where a.accountNumber = :id")
     Optional<Account> findByIdForUpdate(@Param("id") String id);
 }

@@ -9,7 +9,6 @@ import com.vishu.project.corebank.model.Customer;
 import com.vishu.project.corebank.model.SavingsAccount;
 import com.vishu.project.corebank.repository.AccountRepository;
 import com.vishu.project.corebank.repository.CustomerRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,22 +17,24 @@ import java.math.BigDecimal;
 @Service
 public class AccountService {
 
-    @Autowired
-    private AccountRepository accountRepository;
+    private final AccountRepository accountRepository;
+    private final CustomerRepository customerRepository;
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    public AccountService(AccountRepository accountRepository, CustomerRepository customerRepository) {
+        this.accountRepository = accountRepository;
+        this.customerRepository = customerRepository;
+    }
 
     public List<Account> getAllAccounts() {
         return accountRepository.findAll();
     }
 
-    public Account getAccount(String accountNumer) throws AccountNotFoundException {
-        return accountRepository.findById(accountNumer)
-                .orElseThrow(() -> new AccountNotFoundException(accountNumer));
+    public Account getAccount(String accountNumber) throws AccountNotFoundException {
+        return accountRepository.findById(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException(accountNumber));
     }
 
-    public Account createAccount(String accountNumer, String customerId,
+    public Account createAccount(String accountNumber, String customerId,
                                  AccountType type, BigDecimal initialBalance)
             throws CustomerNotFoundException {
 
@@ -41,8 +42,8 @@ public class AccountService {
                 .orElseThrow(() -> new CustomerNotFoundException(customerId));
 
         Account account = (type == AccountType.SAVINGS)
-                ? new SavingsAccount(accountNumer, initialBalance, owner)
-                : new CurrentAccount(accountNumer, initialBalance, owner);
+                ? new SavingsAccount(accountNumber, initialBalance, owner)
+                : new CurrentAccount(accountNumber, initialBalance, owner);
 
         return accountRepository.save(account);
     }

@@ -9,7 +9,6 @@ import com.vishu.project.corebank.model.Transaction;
 import com.vishu.project.corebank.model.TransactionType;
 import com.vishu.project.corebank.service.BankService;
 import com.vishu.project.corebank.service.ReportService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,10 +21,13 @@ import java.math.BigDecimal;
 @RequestMapping("/api")
 public class TransactionController {
 
-    @Autowired
-    private BankService bankService;
-    @Autowired
-    private ReportService reportService;
+    private final BankService bankService;
+    private final ReportService reportService;
+
+    TransactionController(BankService bankService, ReportService reportService){
+        this.bankService=bankService;
+        this.reportService=reportService;
+    }
 
     @PostMapping("/transfer")
     public ResponseEntity<String> transfer(@RequestBody TransferRequest request)

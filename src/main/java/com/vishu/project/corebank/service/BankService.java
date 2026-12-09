@@ -10,7 +10,6 @@ import com.vishu.project.corebank.repository.AccountRepository;
 import com.vishu.project.corebank.repository.TransactionRepository;
 import com.vishu.project.corebank.util.Money;
 import com.vishu.project.corebank.util.TransactionLogger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -23,11 +22,14 @@ import java.util.UUID;
 @Transactional(rollbackFor = Exception.class)
 public class BankService {
 
-    @Autowired
-    private AccountRepository accountRepository;
+    private final AccountRepository accountRepository;
 
-    @Autowired
-    private TransactionRepository transactionRepository;
+    private final TransactionRepository transactionRepository;
+
+    BankService(AccountRepository accountRepository, TransactionRepository transactionRepository){
+        this.accountRepository=accountRepository;
+        this.transactionRepository=transactionRepository;
+    }
 
     public void deposit(String accountNumber, BigDecimal amount) throws AccountNotFoundException {
         Account account = lockAccount(accountNumber);
@@ -54,7 +56,7 @@ public class BankService {
         Account first = lockAccount(firstId);
         Account second = lockAccount(secondId);
 
-        Account source = first.getAccountNumer().equals(fromAccount) ? first : second;
+        Account source = first.getAccountNumber().equals(fromAccount) ? first : second;
         Account target = (source == first) ? second : first;
 
         // If anything below throws, the whole transaction rolls back: no partial transfer, no refund code needed
@@ -72,20 +74,20 @@ public class BankService {
     private void credit(Account account, BigDecimal amount) {
         account.setBalance(account.getBalance().add(amount));
         accountRepository.save(account);
-        recordTransaction(account.getAccountNumer(), TransactionType.DEPOSIT, amount);
+        recordTransaction(account.getAccountNumber(), TransactionType.DEPOSIT, amount);
     }
 
     private void debit(Account account, BigDecimal amount)
             throws InsufficientFundsException, MinimumBalanceViolationException {
         if (account.getBalance().compareTo(amount) < 0) {
-            throw new InsufficientFundsException(account.getAccountNumer(), account.getBalance(), amount);
+            throw new InsufficientFundsException(account.getAccountNumber(), account.getBalance(), amount);
         }
         if (account.getBalance().subtract(amount).compareTo(account.getMinimumBalance()) < 0) {
-            throw new MinimumBalanceViolationException(account.getAccountNumer(), account.getMinimumBalance());
+            throw new MinimumBalanceViolationException(account.getAccountNumber(), account.getMinimumBalance());
         }
         account.setBalance(account.getBalance().subtract(amount));
         accountRepository.save(account);
-        recordTransaction(account.getAccountNumer(), TransactionType.WITHDRAW, amount);
+        recordTransaction(account.getAccountNumber(), TransactionType.WITHDRAW, amount);
     }
 
     private void recordTransaction(String accountNumber, TransactionType type, BigDecimal amount) {

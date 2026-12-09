@@ -9,7 +9,6 @@ import com.vishu.project.corebank.exception.MinimumBalanceViolationException;
 import com.vishu.project.corebank.model.Account;
 import com.vishu.project.corebank.service.BankService;
 import com.vishu.project.corebank.service.AccountService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,11 +17,14 @@ import java.util.List;
 @RequestMapping("/api/accounts")
 @RestController
 public class AccountController {
-    @Autowired
-    BankService bankService;
 
-    @Autowired
-    AccountService accountService;
+    private final BankService bankService;
+    private final AccountService accountService;
+
+    AccountController(BankService bankService, AccountService accountService){
+        this.bankService=bankService;
+        this.accountService=accountService;
+    }
 
     @GetMapping
     public List<Account> getAll(){
@@ -33,28 +35,28 @@ public class AccountController {
     public ResponseEntity<Account> create(@RequestBody CreateAccountRequest request)
             throws CustomerNotFoundException {
         return ResponseEntity.ok(accountService.createAccount(
-                request.getAccountNumer(), request.getCustomerId(),
+                request.getAccountNumber(), request.getCustomerId(),
                 request.getType(), request.getInitialBalance()));
     }
 
-    @GetMapping("/{accountNumer}")
-    public Account getOne(@PathVariable String accountNumer) throws AccountNotFoundException {
-        return accountService.getAccount(accountNumer);
+    @GetMapping("/{accountNumber}")
+    public Account getOne(@PathVariable String accountNumber) throws AccountNotFoundException {
+        return accountService.getAccount(accountNumber);
     }
 
-    @PostMapping("/{accountNumer}/deposit")
-    public ResponseEntity<String> deposit(@PathVariable String accountNumer,
+    @PostMapping("/{accountNumber}/deposit")
+    public ResponseEntity<String> deposit(@PathVariable String accountNumber,
                                           @RequestBody AmountRequest request)
             throws AccountNotFoundException {
-        bankService.deposit(accountNumer, request.getAmount());
+        bankService.deposit(accountNumber, request.getAmount());
         return ResponseEntity.ok("Deposit successful");
     }
 
-    @PostMapping("/{accountNumer}/withdraw")
-    public ResponseEntity<String> withdraw(@PathVariable String accountNumer,
+    @PostMapping("/{accountNumber}/withdraw")
+    public ResponseEntity<String> withdraw(@PathVariable String accountNumber,
                                            @RequestBody AmountRequest request)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
-        bankService.withdraw(accountNumer, request.getAmount());
+        bankService.withdraw(accountNumber, request.getAmount());
         return ResponseEntity.ok("Withdraw successful");
     }
 }

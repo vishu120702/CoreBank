@@ -6,7 +6,6 @@ import com.vishu.project.corebank.model.TransactionType;
 import com.vishu.project.corebank.repository.AccountRepository;
 import com.vishu.project.corebank.repository.TransactionRepository;
 import com.vishu.project.corebank.util.Money;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,11 +20,14 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class ReportService {
 
-    @Autowired
-    private AccountRepository accountRepository;
+    private final AccountRepository accountRepository;
 
-    @Autowired
-    private TransactionRepository transactionRepository;
+    private final TransactionRepository transactionRepository;
+
+    ReportService(AccountRepository accountRepository, TransactionRepository transactionRepository){
+        this.accountRepository=accountRepository;
+        this.transactionRepository=transactionRepository;
+    }
 
     public List<Transaction> getAllTransactions() {
         return transactionRepository.findAll();
