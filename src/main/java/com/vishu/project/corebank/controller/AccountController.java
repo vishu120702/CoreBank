@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -37,9 +38,9 @@ public class AccountController {
     @PostMapping
     public ResponseEntity<AccountResponse> create(@Valid @RequestBody CreateAccountRequest request)
             throws CustomerNotFoundException {
-        return ResponseEntity.ok(AccountResponse.from(accountService.createAccount(
-                request.getAccountNumber(), request.getCustomerId(),
-                request.getType(), request.getInitialBalance())));
+        AccountResponse created = AccountResponse.from(accountService.createAccount(
+                request.getCustomerId(), request.getType(), request.getInitialBalance()));
+        return ResponseEntity.created(URI.create("/api/accounts/" + created.accountNumber())).body(created);
     }
 
     @GetMapping("/{accountNumber}")

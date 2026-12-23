@@ -10,49 +10,23 @@ import java.math.BigDecimal;
 
 public class CreateAccountRequest {
 
-    @NotBlank(message = "accountNumber is required")
-    private String accountNumber;
-
     @NotBlank(message = "customerId is required")
     private String customerId;
 
-    @NotNull(message = "type is required")
+    @NotNull(message = "type is required (SAVINGS or CURRENT)")
     private AccountType type;
 
     @NotNull(message = "initialBalance is required")
     @DecimalMin(value = "0.00", message = "initialBalance cannot be negative")
-    @Digits(integer = 17, fraction = 2, message = "at most 2 decimal places")
+    @Digits(integer = 17, fraction = 2, message = "initialBalance must have at most 2 decimal places")
     private BigDecimal initialBalance;
 
-    public String getAccountNumber() {
-        return accountNumber;
-    }
+    public String getCustomerId() { return customerId; }
+    public void setCustomerId(String customerId) { this.customerId = customerId; }
 
-    public void setAccountNumber(String accountNumber) {
-        this.accountNumber = accountNumber;
-    }
+    public AccountType getType() { return type; }
+    public void setType(AccountType type) { this.type = type; }
 
-    public String getCustomerId() {
-        return customerId;
-    }
-
-    public void setCustomerId(String customerId) {
-        this.customerId = customerId;
-    }
-
-    public AccountType getType() {
-        return type;
-    }
-
-    public void setType(AccountType type) {
-        this.type = type;
-    }
-
-    public BigDecimal getInitialBalance() {
-        return initialBalance;
-    }
-
-    public void setInitialBalance(BigDecimal initialBalance) {
-        this.initialBalance = initialBalance;
-    }
+    public BigDecimal getInitialBalance() { return initialBalance; }
+    public void setInitialBalance(BigDecimal initialBalance) { this.initialBalance = initialBalance; }
 }

@@ -1,7 +1,9 @@
 package com.vishu.project.corebank.service;
 
+import com.vishu.project.corebank.exception.CustomerNotFoundException;
 import com.vishu.project.corebank.model.Customer;
 import com.vishu.project.corebank.repository.CustomerRepository;
+import com.vishu.project.corebank.util.IdGenerator;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,14 +12,21 @@ import java.util.List;
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final IdGenerator idGenerator;
 
-    CustomerService(CustomerRepository customerRepository){
-        this.customerRepository=customerRepository;
+    public CustomerService(CustomerRepository customerRepository, IdGenerator idGenerator) {
+        this.customerRepository = customerRepository;
+        this.idGenerator = idGenerator;
     }
 
-    public Customer createCustomer(String customerId, String name, String email) {
-        Customer customer = new Customer(customerId, name, email);
+    public Customer createCustomer(String name, String email) {
+        Customer customer = new Customer(idGenerator.nextCustomerId(), name, email);
         return customerRepository.save(customer);
+    }
+
+    public Customer getCustomer(String customerId) throws CustomerNotFoundException {
+        return customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerNotFoundException(customerId));
     }
 
     public List<Customer> getAllCustomers() {

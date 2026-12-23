@@ -27,7 +27,7 @@ public class SimulationService {
     public SimulationResult simulateWithdrawals(String accountNumber, BigDecimal amount, int numberOfThreads)
             throws InterruptedException, AccountNotFoundException {
 
-        BigDecimal value = Money.of(amount);
+        BigDecimal value = Money.positive(amount);
         BigDecimal startingBalance = accountService.getAccount(accountNumber).getBalance();
 
         List<Callable<String>> tasks = new ArrayList<>();

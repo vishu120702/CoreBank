@@ -14,4 +14,15 @@ public final class Money {
     public static BigDecimal of(BigDecimal value) {
         return value.setScale(SCALE, ROUNDING);
     }
+
+    public static BigDecimal positive(BigDecimal value) {
+        if (value == null) {
+            throw new IllegalArgumentException("Amount is required");
+        }
+        BigDecimal scaled = of(value);
+        if (scaled.signum() <= 0) {
+            throw new IllegalArgumentException("Amount must be greater than zero");
+        }
+        return scaled;
+    }
 }

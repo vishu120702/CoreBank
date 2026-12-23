@@ -32,26 +32,25 @@ public class BankService {
     }
 
     public void deposit(String accountNumber, BigDecimal amount) throws AccountNotFoundException {
-        requirePositive(amount);
+        BigDecimal value = Money.positive(amount);
         Account account = lockAccount(accountNumber);
-        credit(account, Money.of(amount));
+        credit(account, value);
     }
 
     public void withdraw(String accountNumber, BigDecimal amount)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
-        requirePositive(amount);
+        BigDecimal value = Money.positive(amount);
         Account account = lockAccount(accountNumber);
-        debit(account, Money.of(amount));
+        debit(account, value);
     }
 
     public void transfer(String fromAccount, String toAccount, BigDecimal amount)
             throws AccountNotFoundException, InsufficientFundsException, MinimumBalanceViolationException {
 
-        requirePositive(amount);
         if (fromAccount.equals(toAccount)) {
             throw new IllegalArgumentException("Cannot transfer to the same account");
         }
-        BigDecimal value = Money.of(amount);
+        BigDecimal value = Money.positive(amount);
 
         // Always lock in the same order (alphabetical), so A->B and B->A can never wait on each other forever
         String firstId = fromAccount.compareTo(toAccount) < 0 ? fromAccount : toAccount;
@@ -68,12 +67,6 @@ public class BankService {
     }
 
     // ---- helpers: no @Transactional of their own, they always run inside the caller's transaction ----
-
-    private static void requirePositive(BigDecimal amount) {
-        if (amount == null || amount.signum() <= 0) {
-            throw new IllegalArgumentException("amount must be greater than 0");
-        }
-    }
 
     private Account lockAccount(String accountNumber) throws AccountNotFoundException {
         return accountRepository.findByIdForUpdate(accountNumber)
