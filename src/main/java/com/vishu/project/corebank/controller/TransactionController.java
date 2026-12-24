@@ -10,8 +10,10 @@ import com.vishu.project.corebank.model.TransactionType;
 import com.vishu.project.corebank.service.BankService;
 import com.vishu.project.corebank.service.ReportService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -50,11 +52,10 @@ public class TransactionController {
     }
 
     @GetMapping("/reports/highest-balance")
-    public ResponseEntity<AccountResponse> highestBalance() {
+    public AccountResponse highestBalance() {
         return reportService.getHighestBalanceAccount()
                 .map(AccountResponse::from)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No accounts exist yet"));
     }
 
     @GetMapping("/reports/high-value")
